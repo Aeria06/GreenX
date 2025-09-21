@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenX - Gamified Campus Carbon Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Login Page -->
+        <div id="loginPage" class="page active">
+            <div class="login-container">
+                <div class="bg-elements">
+                    <div class="bg-leaf bg-leaf-1">🌿</div>
+                    <div class="bg-leaf bg-leaf-2">🍃</div>
+                    <div class="bg-leaf bg-leaf-3">🌱</div>
+                </div>
+                
+                <div class="login-content">
+                    <div class="logo-container">
+                        <div class="logo">
+                            <div class="logo-icon spinning">🌱</div>
+                            <h1 class="logo-text">GreenX</h1>
+                        </div>
+                        <p class="logo-subtitle">Gamified Campus Carbon Tracker</p>
+                    </div>
+
+                    <div class="features">
+                        <div class="feature">
+                            <span class="feature-icon">⚡</span>
+                            <span>Track Your Carbon Footprint</span>
+                        </div>
+                        <div class="feature">
+                            <span class="feature-icon">👥</span>
+                            <span>Compete with Friends</span>
+                        </div>
+                        <div class="feature">
+                            <span class="feature-icon">🌱</span>
+                            <span>Earn Green Badges</span>
+                        </div>
+                    </div>
+
+                    <form class="login-form" id="loginForm">
+                        <div class="form-group">
+                            <label for="name">Full Name</label>
+                            <input type="text" id="name" name="name" placeholder="Enter your full name" class="input" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" class="input" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary login-btn">
+                            <span class="btn-icon">⚡</span>
+                            Start Tracking
+                        </button>
+                    </form>
+
+                    <div class="login-footer">
+                        <p>Join thousands of students making a difference!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboardPage" class="page">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <div class="header-content">
+                    <div class="header-left">
+                        <div class="logo">
+                            <span class="logo-icon">🌱</span>
+                            <span class="logo-text">GreenX</span>
+                        </div>
+                        <div class="user-info">
+                            <span class="user-name" id="userName">Welcome!</span>
+                            <div class="user-level">
+                                <span class="level-icon">⭐</span>
+                                <span id="userLevel">Level 1</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="header-right">
+                        <div class="carbon-stats">
+                            <div class="stat">
+                                <span class="stat-icon">🎯</span>
+                                <span id="weekSaved">0.0kg</span>
+                                <small>This Week</small>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-icon">🌱</span>
+                                <span id="totalSaved">0.0kg</span>
+                                <small>Total Saved</small>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline logout-btn" onclick="logout()">
+                            <span>🚪</span> Logout
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Navigation -->
+            <nav class="dashboard-nav">
+                <div class="nav-tabs">
+                    <button class="nav-tab active" onclick="showTab('dashboard')">
+                        <span>📊</span> Dashboard
+                    </button>
+                    <button class="nav-tab" onclick="showTab('leaderboard')">
+                        <span>🏆</span> Leaderboard
+                    </button>
+                    <button class="nav-tab" onclick="showTab('suggestions')">
+                        <span>💡</span> Tips
+                    </button>
+                    <button class="nav-tab" onclick="showTab('profile')">
+                        <span>👤</span> Profile
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="dashboard-main">
+                <!-- Dashboard Tab -->
+                <div id="dashboardTab" class="tab-content active">
+                    <div class="dashboard-grid">
+                        <!-- Carbon Tracker -->
+                        <div class="card tracker-card">
+                            <div class="card-header">
+                                <h3>📈 Carbon Tracker</h3>
+                                <div class="timeframe-selector">
+                                    <button class="timeframe-btn active">Week</button>
+                                    <button class="timeframe-btn">Month</button>
+                                    <button class="timeframe-btn">All</button>
+                                </div>
+                            </div>
+                            <canvas id="carbonChart" width="400" height="200"></canvas>
+                        </div>
+
+                        <!-- Progress Card -->
+                        <div class="card progress-card">
+                            <h3>🎯 Weekly Goal</h3>
+                            <div class="progress-circle">
+                                <div class="progress-ring">
+                                    <svg width="120" height="120">
+                                        <circle cx="60" cy="60" r="50" fill="transparent" stroke="rgba(34, 197, 94, 0.2)" stroke-width="8"/>
+                                        <circle id="progressCircle" cx="60" cy="60" r="50" fill="transparent" stroke="#22c55e" stroke-width="8" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"/>
+                                    </svg>
+                                    <div class="progress-text">
+                                        <span class="progress-number" id="progressNumber">0.0</span>
+                                        <span class="progress-label">kg CO₂ saved</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="progress-details">
+                                <div class="progress-stat">
+                                    <span class="stat-value" id="progressPercent">0%</span>
+                                    <span class="stat-label">of weekly goal</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Activity Logger -->
+                        <div class="card activity-card">
+                            <h3>➕ Log Activity</h3>
+                            <button class="btn btn-primary" onclick="openActivityModal()">
+                                <span>➕</span> Add New Activity
+                            </button>
+                            <div class="recent-activities">
+                                <h4>Recent Activities</h4>
+                                <div id="recentActivities">
+                                    <p>No activities logged yet. Start tracking your eco-friendly actions!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leaderboard Tab -->
+                <div id="leaderboardTab" class="tab-content">
+                    <div class="leaderboard-content">
+                        <div class="card user-position-card">
+                            <h3>🎯 Your Position</h3>
+                            <div class="position-content">
+                                <div class="position-rank">
+                                    <span class="rank-number-large" id="userRank">#4</span>
+                                    <span class="rank-label">out of 8 players</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card leaderboard-card">
+                            <h3>🏆 Top Performers</h3>
+                            <div class="leaderboard-list" id="leaderboardList">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+
+                        <div class="card badges-card">
+                            <h3>⭐ Your Badges</h3>
+                            <div class="badges-grid" id="userBadges">
+                                <div class="no-badges">
+                                    <span>Complete activities to earn badges!</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Suggestions Tab -->
+                <div id="suggestionsTab" class="tab-content">
+                    <div class="suggestions-content">
+                        <div class="suggestions-header">
+                            <h2>💡 AI-Powered Tips</h2>
+                            <button class="btn btn-secondary" onclick="refreshSuggestions()">
+                                <span>🔄</span> Refresh Tips
+                            </button>
+                        </div>
+                        <div class="suggestions-grid" id="suggestionsList">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Tab -->
+                <div id="profileTab" class="tab-content">
+                    <div class="profile-content">
+                        <div class="card profile-info-card">
+                            <div class="profile-header">
+                                <div class="avatar">🌱</div>
+                                <div class="profile-details">
+                                    <h3 id="profileName">User Name</h3>
+                                    <p class="user-title">Level <span id="profileLevel">1</span> Eco Warrior</p>
+                                    <p class="join-date">Joined Today</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stats-grid">
+                            <div class="card stat-card">
+                                <div class="stat-icon">📈</div>
+                                <div class="stat-content">
+                                    <span class="stat-value" id="profileTotalSaved">0.0 kg</span>
+                                    <span class="stat-label">Total CO₂ Saved</span>
+                                </div>
+                            </div>
+                            <div class="card stat-card">
+                                <div class="stat-icon">🎯</div>
+                                <div class="stat-content">
+                                    <span class="stat-value" id="profileLevel2">Level 1</span>
+                                    <span class="stat-label">Current Level</span>
+                                </div>
+                            </div>
+                            <div class="card stat-card">
+                                <div class="stat-icon">🏆</div>
+                                <div class="stat-content">
+                                    <span class="stat-value" id="profileBadges">0 badges</span>
+                                    <span class="stat-label">Badges Earned</span>
+                                </div>
+                            </div>
+                            <div class="card stat-card">
+                                <div class="stat-icon">📅</div>
+                                <div class="stat-content">
+                                    <span class="stat-value" id="profileActivities">0 activities</span>
+                                    <span class="stat-label">Activities Logged</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Activity Modal -->
+    <div id="activityModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Log Your Eco Activity</h2>
+                <button class="close-btn" onclick="closeActivityModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="categorySelection">
+                    <h3>Choose Activity Category</h3>
+                    <div class="categories-grid">
+                        <button class="category-card" onclick="selectCategory('transport')">
+                            <span class="category-icon">🚗</span>
+                            <span class="category-name">Transport</span>
+                        </button>
+                        <button class="category-card" onclick="selectCategory('food')">
+                            <span class="category-icon">🍽️</span>
+                            <span class="category-name">Food</span>
+                        </button>
+                        <button class="category-card" onclick="selectCategory('energy')">
+                            <span class="category-icon">⚡</span>
+                            <span class="category-name">Energy</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <form id="activityForm" style="display: none;">
+                    <div id="formFields"></div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="backToCategories()">← Back</button>
+                        <button type="submit" class="btn btn-primary">
+                            <span>🌱</span> Log Activity
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confetti Container -->
+    <div id="confettiContainer"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
